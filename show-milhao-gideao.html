@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Show do Milhão Bíblico: Gideão</title>
+    <style>
+        /* Estrutura Geral */
+        body {
+            font-family: 'Times New Roman', serif;
+            background-color: #1a1a2e;
+            color: #e5e5e5;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        #app {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: rgba(43, 49, 68, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+            border: 3px solid gold;
+        }
+
+        h1 {
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .tela-escondida {
+            display: none;
+        }
+
+        /* Cores de Equipe */
+        .cor-vermelha { border: 3px solid #e74c3c; background-color: rgba(231, 76, 60, 0.2); }
+        .cor-azul { border: 3px solid #3498db; background-color: rgba(52, 152, 219, 0.2); }
+        .cor-verde { border: 3px solid #2ecc71; background-color: rgba(46, 204, 113, 0.2); }
+        .cor-amarela { border: 3px solid #f1c40f; background-color: rgba(241, 196, 15, 0.2); }
+
+        /* Configuração e Placar */
+        .config-equipe { 
+            margin: 10px; 
+            padding: 15px; 
+            border-radius: 8px; 
+            display: inline-block; 
+            width: 45%; 
+            box-sizing: border-box;
+        }
+        
+        .config-equipe input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: none;
+            font-size: 1em;
+        }
+
+        .config-equipe button, button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #8e44ad;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #9b59b6;
+        }
+
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        #placar { 
+            display: flex; 
+            justify-content: space-around; 
+            flex-wrap: wrap; 
+            margin-bottom: 30px; 
+        }
+        
+        .placar-equipe { 
+            padding: 10px; 
+            width: 22%; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 0.9em; 
+            transition: all 0.3s;
+            min-width: 150px;
+            margin: 5px;
+        }
+
+        /* Cronômetro e Narração */
+        #cronometro-container {
+            font-size: 2.5em;
+            color: #ffd700;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border: 3px solid #ffd700;
+            padding: 10px;
+            border-radius: 10px;
+            background: #34495e;
+        }
+        
+        .tempo-acabando {
+            color: #e74c3c !important;
+            animation: pulsar 0.5s infinite alternate;
+        }
+        
+        @keyframes pulsar {
+            from { opacity: 1; }
+            to { opacity: 0.5; }
+        }
+        
+        .narracao { 
+            font-style: italic; 
+            color: #ffd700; 
+            min-height: 60px; 
+            margin-bottom: 25px; 
+            font-size: 1.2em; 
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.3); 
+            padding-bottom: 10px; 
+        }
+
+        /* Respostas Simultâneas */
+        #opcoes-simultaneas { 
+            display: flex; 
+            justify-content: space-around; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+        }
+        
+        .respostas-equipe { 
+            width: 24%; 
+            padding: 10px; 
+            border-radius: 8px; 
+            min-height: 200px; 
+            box-sizing: border-box;
+            min-width: 200px;
+        }
+        
+        .respostas-equipe h4 { 
+            margin-top: 0; 
+        }
+
+        /* Botões */
+        .opcao-btn { 
+            display: block; 
+            width: 95%; 
+            padding: 10px; 
+            margin: 5px auto; 
+            cursor: pointer; 
+            background-color: #8e44ad; 
+            color: white; 
+            border: 2px solid #9b59b6; 
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .opcao-btn:hover:not(:disabled) {
+            background-color: #9b59b6;
+            transform: scale(1.02);
+        }
+        
+        .acertou { 
+            background-color: #27ae60 !important; 
+            border-color: #2ecc71 !important;
+        }
+        
+        .errou { 
+            background-color: #c0392b !important; 
+            border-color: #e74c3c !important;
+        }
+        
+        .respondeu { 
+            background-color: #34495e !important; 
+            color: #ccc !important; 
+        }
+
+        /* Personalização */
+        #personalizacao-opcoes { 
+            display: flex; 
+            justify-content: center; 
+            flex-wrap: wrap; 
+            gap: 20px; 
+            margin: 30px 0; 
+        }
+        
+        .avatar-opcao { 
+            font-size: 50px; 
+            cursor: pointer; 
+            border: 4px solid transparent; 
+            padding: 10px; 
+            border-radius: 50%; 
+            transition: all 0.3s; 
+        }
+        
+        .avatar-opcao:hover {
+            transform: scale(1.2);
+        }
+        
+        .avatar-selecionado { 
+            border-color: gold; 
+            background-color: rgba(255, 215, 0, 0.1); 
+        }
+
+        #pergunta-texto {
+            font-size: 1.3em;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        #valor-atual {
+            font-size: 1.5em;
+            color: #2ecc71;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        #ranking-lista h3 {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>⚔️ Show do Milhão Bíblico: Gideão 🛡️</h1>
+
+        <section id="tela-config" class="tela-ativa">
+            <h2>Configuração das 4 Equipes</h2>
+            
+            <div class="config-equipe cor-vermelha">
+                <h3>Equipe 1 (Vermelha)</h3>
+                <input type="text" id="nome-equipe-1" placeholder="Nome da Equipe 1">
+                <button onclick="mudarParaPersonalizacao(1)">Personalizar Boneco</button>
+            </div>
+            
+            <div class="config-equipe cor-azul">
+                <h3>Equipe 2 (Azul)</h3>
+                <input type="text" id="nome-equipe-2" placeholder="Nome da Equipe 2">
+                <button onclick="mudarParaPersonalizacao(2)">Personalizar Boneco</button>
+            </div>
+            
+            <div class="config-equipe cor-verde">
+                <h3>Equipe 3 (Verde)</h3>
+                <input type="text" id="nome-equipe-3" placeholder="Nome da Equipe 3">
+                <button onclick="mudarParaPersonalizacao(3)">Personalizar Boneco</button>
+            </div>
+            
+            <div class="config-equipe cor-amarela">
+                <h3>Equipe 4 (Amarela)</h3>
+                <input type="text" id="nome-equipe-4" placeholder="Nome da Equipe 4">
+                <button onclick="mudarParaPersonalizacao(4)">Personalizar Boneco</button>
+            </div>
+            
+            <button onclick="iniciarJogo()" id="btn-iniciar-jogo" disabled>Iniciar Jogo</button>
+        </section>
+
+        <section id="tela-personalizacao" class="tela-escondida">
+            <h2>Personalizar Avatar da Equipe <span id="equipe-atual-nome"></span></h2>
+            <div id="personalizacao-opcoes"></div>
+            <button onclick="salvarPersonalizacao()">Salvar e Voltar</button>
+        </section>
+
+        <section id="tela-jogo" class="tela-escondida">
+            <div id="placar">
+                <div id="placar-1" class="placar-equipe cor-vermelha"></div>
+                <div id="placar-2" class="placar-equipe cor-azul"></div>
+                <div id="placar-3" class="placar-equipe cor-verde"></div>
+                <div id="placar-4" class="placar-equipe cor-amarela"></div>
+            </div>
+            
+            <p id="narracao-texto" class="narracao"></p>
+
+            <div id="pergunta-container">
+                <div id="cronometro-container">Tempo Restante: <span id="cronometro-valor">30</span>s</div>
+                <p id="valor-atual"></p>
+                <h3 id="pergunta-texto"></h3>
+                
+                <div id="opcoes-simultaneas">
+                    <div id="respostas-1" class="respostas-equipe cor-vermelha"><h4>Equipe 1:</h4></div>
+                    <div id="respostas-2" class="respostas-equipe cor-azul"><h4>Equipe 2:</h4></div>
+                    <div id="respostas-3" class="respostas-equipe cor-verde"><h4>Equipe 3:</h4></div>
+                    <div id="respostas-4" class="respostas-equipe cor-amarela"><h4>Equipe 4:</h4></div>
+                </div>
+            </div>
+
+            <button onclick="finalizarJogo()">Finalizar Jogo e Ver Pódio</button>
+        </section>
+
+        <section id="tela-podio" class="tela-escondida">
+            <h2>🏆 Pódio Final e Ranking 🏆</h2>
+            <div id="ranking-lista"></div>
+            <button onclick="window.location.reload()">Jogar Novamente</button>
+        </section>
+    </div>
+
+    <script>
+        // --- 1. BANCO DE PERGUNTAS ---
+        const VALORES = {
+            FACIL: [50000, 75000, 100000, 125000],
+            MEDIO: [200000, 300000, 400000, 500000],
+            DIFICIL: [600000, 800000, 1000000, 1500000]
+        };
+
+        const EASY_QUESTIONS = [
+            { q: "Qual o nome do pai de Gideão? (Jz 6:11)", a: "Joás", b: "Manoá", c: "Eleazar", d: "Zeba" },
+            { q: "De qual tribo era Gideão? (Jz 6:15)", a: "Manassés", b: "Efraim", c: "Judá", d: "Dã" },
+            { q: "Qual animal foi usado no primeiro pedido de sinal de Gideão? (Jz 6)", a: "Velo de lã", b: "Bode", c: "Novilho", d: "Ovelha" },
+            { q: "Onde Gideão estava malhando trigo quando o Anjo lhe apareceu? (Jz 6:11)", a: "No lagar", b: "Na eira", c: "No campo aberto", d: "Na caverna" },
+            { q: "Qual povo oprimia Israel na época de Gideão? (Jz 6:1)", a: "Midianitas", b: "Filisteus", c: "Moabitas", d: "Amalequitas" },
+            { q: "Qual o nome do local onde Gideão sacrificou ao Senhor? (Jz 6:24)", a: "Jeová-Salom", b: "Jeová-Jiré", c: "Bete-Él", d: "Boquim" },
+        ];
+
+        const MEDIUM_QUESTIONS = [
+            { q: "Qual o nome dado a Gideão depois que ele derrubou o altar de Baal? (Jz 6:32)", a: "Jerubaal", b: "Abimeleque", c: "Jefté", d: "Otniel" },
+            { q: "Quantos homens restaram dos 32.000 após o teste do medo? (Jz 7:3)", a: "10.000", b: "3.000", c: "7.000", d: "22.000" },
+            { q: "Quantos homens foram escolhidos no teste de beber água lambendo como cães? (Jz 7:7)", a: "300", b: "3.000", c: "10.000", d: "700" },
+            { q: "Qual a sequência correta dos objetos usados pelos 300? (Jz 7:16)", a: "Trombetas, cântaros, tochas", b: "Espadas, escudos, trombetas", c: "Lanças, escudos, trombetas", d: "Cântaros, tochas, espadas" },
+            { q: "O que Gideão ouviu o midianita contando a seu companheiro? (Jz 7:13)", a: "Um sonho sobre um bolo de pão", b: "Um plano de fuga", c: "O número de soldados", d: "Uma canção de guerra" },
+            { q: "Qual o nome dado aos dois príncipes midianitas mortos no rochedo? (Jz 7:25)", a: "Oreb e Zeebe", b: "Zeba e Salmuna", c: "Eglom e Sísera", d: "Jabin e Canaã" },
+        ];
+
+        const HARD_QUESTIONS = [
+            { q: "Quais eram os dois reis midianitas que Gideão perseguiu e capturou no deserto? (Jz 8:5)", a: "Zeba e Salmuna", b: "Oreb e Zeebe", c: "Eglom e Sísera", d: "Jabim e Canaã" },
+            { q: "Em qual cidade Gideão pediu pão para seus homens, mas foi negado? (Jz 8:5-6)", a: "Sucote", b: "Peniel", c: "Siquém", d: "Bete-Él" },
+            { q: "Quantos filhos Gideão teve com suas muitas mulheres? (Jz 8:30)", a: "70", b: "10", c: "300", d: "40" },
+            { q: "Por quantos anos Gideão trouxe paz a Israel? (Jz 8:28)", a: "40 anos", b: "80 anos", c: "20 anos", d: "60 anos" },
+            { q: "Qual foi o nome do filho de Gideão que matou seus 70 irmãos? (Jz 9:5)", a: "Abimeleque", b: "Jotão", c: "Zeba", d: "Salmuna" },
+            { q: "Qual o único filho de Gideão que escapou de Abimeleque? (Jz 9:5)", a: "Jotão", b: "Zeba", c: "Salmuna", d: "Joás" },
+        ];
+
+        // --- 2. CONFIGURAÇÃO DO JOGO ---
+        const AVATARES = ["🦁", "🦅", "🐍", "🦊", "🦌", "🐻", "🐪", "🐘", "🐐", "🕊️"];
+        const CORES = { 1: 'vermelha', 2: 'azul', 3: 'verde', 4: 'amarela' };
+
+        let perguntasRestantes = { 
+            FACIL: [...EASY_QUESTIONS], 
+            MEDIO: [...MEDIUM_QUESTIONS], 
+            DIFICIL: [...HARD_QUESTIONS] 
+        };
+
+        let rodadaAtual = 1;
+        let perguntaSendoRespondida = null;
+        let respostasColetadas = { 1: null, 2: null, 3: null, 4: null };
+        let cronometroTimer = null;
+
+        const equipes = {
+            1: { nome: 'Equipe 1', pontuacao: 0, avatar: AVATARES[0], cor: CORES[1], acertos: 0 },
+            2: { nome: 'Equipe 2', pontuacao: 0, avatar: AVATARES[1], cor: CORES[2], acertos: 0 },
+            3: { nome: 'Equipe 3', pontuacao: 0, avatar: AVATARES[2], cor: CORES[3], acertos: 0 },
+            4: { nome: 'Equipe 4', pontuacao: 0, avatar: AVATARES[3], cor: CORES[4], acertos: 0 }
+        };
+
+        // --- Funções de Ajuda ---
+        function mudarTela(id) {
+            document.querySelectorAll('section').forEach(section => { 
+                section.classList.add('tela-escondida'); 
+            });
+            document.getElementById(id).classList.remove('tela-escondida');
+        }
+
+        function atualizarPlacar() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`placar-${i}`).innerHTML = 
+                    `${equipes[i].avatar} ${equipes[i].nome}: R$ ${equipes[i].pontuacao.toLocaleString('pt-BR')}`;
+            }
+        }
+
+        function narrar(texto, callback = () => {}) {
+            const narracaoTextoEl = document.getElementById('narracao-texto');
+            narracaoTextoEl.textContent = '';
+            let i = 0;
+            const velocidade = 25;
+
+            const timer = setInterval(() => {
+                if (i < texto.length) {
+                    narracaoTextoEl.textContent += texto.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(timer);
+                    setTimeout(callback, 1500);
+                }
+            }, velocidade);
+        }
+
+        function verificarProntidao() {
+            const nome1 = document.getElementById('nome-equipe-1').value.trim();
+            const nome2 = document.getElementById('nome-equipe-2').value.trim();
+            const nome3 = document.getElementById('nome-equipe-3').value.trim();
+            const nome4 = document.getElementById('nome-equipe-4').value.trim();
+            document.getElementById('btn-iniciar-jogo').disabled = !(nome1 && nome2 && nome3 && nome4);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`nome-equipe-${i}`).addEventListener('input', verificarProntidao);
+            }
+            verificarProntidao();
+        });
+
+        // --- Personalização ---
+        let equipePersonalizando = 1;
+
+        function mudarParaPersonalizacao(numEquipe) {
+            equipePersonalizando = numEquipe;
+            document.getElementById('equipe-atual-nome').textContent = equipes[numEquipe].nome || `Equipe ${numEquipe}`;
+            mudarTela('tela-personalizacao');
+            
+            const opcoesContainer = document.getElementById('personalizacao-opcoes');
+            opcoesContainer.innerHTML = AVATARES.map(avatar => 
+                `<span class="avatar-opcao" onclick="selecionarAvatar('${avatar}')">${avatar}</span>`
+            ).join('');
+
+            document.querySelectorAll('.avatar-opcao').forEach(el => {
+                el.classList.remove('avatar-selecionado');
+                if (el.textContent === equipes[equipePersonalizando].avatar) {
+                    el.classList.add('avatar-selecionado');
+                }
+            });
+        }
+
+        function selecionarAvatar(avatar) {
+            document.querySelectorAll('.avatar-opcao').forEach(el => el.classList.remove('avatar-selecionado'));
+            event.target.classList.add('avatar-selecionado');
+            equipes[equipePersonalizando].avatar = avatar;
+        }
+
+        function salvarPersonalizacao() {
+            mudarTela('tela-config');
+        }
+
+        // --- Lógica do Jogo ---
+        function determinarNivel(rodada) {
+            if (rodada <= 6) return 'FACIL';
+            if (rodada <= 12) return 'MEDIO';
+            return 'DIFICIL';
+        }
+
+        function iniciarCronometro(duracaoSegundos) {
+            let tempo = duracaoSegundos;
+            const cronometroEl = document.getElementById('cronometro-valor');
+            const containerEl = document.getElementById('cronometro-container');
+            
+            containerEl.classList.remove('tempo-acabando');
+            cronometroEl.textContent = tempo;
+
+            cronometroTimer = setInterval(() => {
+                tempo--;
+                cronometroEl.textContent = tempo;
+
+                if (tempo <= 10) {
+                    containerEl.classList.add('tempo-acabando');
+                }
+
+                if (tempo <= 0) {
+                    clearInterval(cronometroTimer);
+                    narrar("🚨 Narrador: TEMPO ESGOTADO! A rodada acabou.", processarResultado);
+                }
+            }, 1000);
+        }
+
+        function iniciarJogo() {
+            for(let i=1; i<=4; i++) { 
+                equipes[i].nome = document.getElementById(`nome-equipe-${i}`).value; 
+            }
+            mudarTela('tela-jogo');
+            atualizarPlacar();
+            
+            narrar("🎙️ Narrador: O desafio do Livro de Juízes começa AGORA! Preparem-se para a primeira rodada simultânea!", mostrarPerguntaSimultanea);
+        }
+
+        function obterProximaPergunta() {
+            const nivel = determinarNivel(rodadaAtual);
+            const pool = perguntasRestantes[nivel];
+            
+            if (pool.length === 0) {
+                if (nivel === 'FACIL' && perguntasRestantes.MEDIO.length > 0) {
+                    return obterProximaPerguntaDeNivel('MEDIO');
+                }
+                if (nivel === 'MEDIO' && perguntasRestantes.DIFICIL.length > 0) {
+                    return obterProximaPerguntaDeNivel('DIFICIL');
+                }
+                return null; 
+            }
+
+            const perguntaIndex = Math.floor(Math.random() * pool.length);
+            const pergunta = pool[perguntaIndex];
+            pergunta.valor = VALORES[nivel][Math.floor(Math.random() * VALORES[nivel].length)];
+            
+            pool.splice(perguntaIndex, 1);
+            return pergunta;
+        }
+
+        function obterProximaPerguntaDeNivel(nivel) {
+            const pool = perguntasRestantes[nivel];
+            if (pool.length === 0) return null;
+            
+            const perguntaIndex = Math.floor(Math.random() * pool.length);
+            const pergunta = pool[perguntaIndex];
+            pergunta.valor = VALORES[nivel][Math.floor(Math.random() * VALORES[nivel].length)];
+            
+            pool.splice(perguntaIndex, 1);
+            return pergunta;
+        }
+
+        function mostrarPerguntaSimultanea() {
+            if (rodadaAtual > 20) { return finalizarJogo(); }
+            
+            perguntaSendoRespondida = obterProximaPergunta();
+            if (!perguntaSendoRespondida) { return finalizarJogo(); }
+            
+            respostasColetadas = { 1: null, 2: null, 3: null, 4: null };
+            
+            const pergunta = perguntaSendoRespondida;
+            let opcoesMapeadas = [
+                { texto: pergunta.a, correta: true }, 
+                { texto: pergunta.b, correta: false },
+                { texto: pergunta.c, correta: false }, 
+                { texto: pergunta.d, correta: false }
+            ];
+            opcoesMapeadas.sort(() => Math.random() - 0.5);
+
+            document.getElementById('pergunta-texto').textContent = pergunta.q;
+            document.getElementById('valor-atual').textContent = 
+                `Rodada ${rodadaAtual} (Nível ${determinarNivel(rodadaAtual)}): R$ ${pergunta.valor.toLocaleString('pt-BR')}`;
+            
+            for (let i = 1; i <= 4; i++) {
+                const opcoesContainer = document.getElementById(`respostas-${i}`);
+                opcoesContainer.innerHTML = `<h4>${equipes[i].avatar} ${equipes[i].nome}:</h4>`;
+                
+                opcoesMapeadas.forEach((opcao, index) => {
+                    const btn = document.createElement('button');
+                    btn.textContent = `${index + 1}. ${opcao.texto}`;
+                    btn.classList.add('opcao-btn', `equipe-${i}`);
+                    btn.setAttribute('data-resposta', opcao.texto); 
+                    btn.onclick = () => coletarResposta(i, opcao.texto, btn);
+                    opcoesContainer.appendChild(btn);
+                });
+            }
+            
+            narrar(`🎙️ Narrador: Rodada ${rodadaAtual}! Pergunta de R$ ${pergunta.valor.toLocaleString('pt-BR')}! 30 segundos no cronômetro, RESPONDAM JUNTOS!`, () => {
+                iniciarCronometro(30);
+            });
+        }
+
+        function coletarResposta(equipeID, respostaTexto, botao) {
+            if (respostasColetadas[equipeID] !== null) { return; }
+
+            respostasColetadas[equipeID] = respostaTexto;
+            
+            document.querySelectorAll(`.equipe-${equipeID}`).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('respondeu');
+            });
+
+            botao.classList.remove('respondeu');
+            botao.style.borderColor = 'gold'; 
+            botao.style.backgroundColor = 'rgba(255, 215, 0, 0.3)'; 
+            botao.style.color = '#333';
+
+            if (Object.values(respostasColetadas).every(r => r !== null)) {
+                clearInterval(cronometroTimer);
+                narrar("✅ Narrador: Todas as equipes travaram suas respostas!", processarResultado);
+            }
+        }
+
+        function processarResultado() {
+            const correta = perguntaSendoRespondida.a;
+            let equipesAcertaram = 0;
+            
+            for (let i = 1; i <= 4; i++) {
+                const respostaDaEquipe = respostasColetadas[i];
+                const equipeAcertou = respostaDaEquipe === correta;
+                const container = document.getElementById(`respostas-${i}`);
+
+                const botaoCorreto = container.querySelector(`[data-resposta="${correta}"]`);
+
+                if (equipeAcertou) {
+                    equipesAcertaram++;
+                    botaoCorreto.classList.add('acertou');
+                } else {
+                    if (respostaDaEquipe !== null) {
+                        botaoCorreto.classList.add('acertou');
+                        const botaoErrado = container.querySelector(`[data-resposta="${respostaDaEquipe}"]`);
+                        if (botaoErrado) botaoErrado.classList.add('errou');
+                    } else {
+                        botaoCorreto.classList.add('acertou');
+                    }
+                }
+            }
+            
+            let mensagem = "";
+            if (equipesAcertaram > 0) {
+                const valorPorAcerto = Math.floor(perguntaSendoRespondida.valor / equipesAcertaram);
+                
+                for (let i = 1; i <= 4; i++) {
+                    if (respostasColetadas[i] === correta) {
+                        equipes[i].pontuacao += valorPorAcerto;
+                    }
+                }
+                
+                mensagem = `CORRETO! ${equipesAcertaram} equipes acertaram, dividindo R$ ${perguntaSendoRespondida.valor.toLocaleString('pt-BR')}! Cada uma leva R$ ${valorPorAcerto.toLocaleString('pt-BR')}.`;
+            } else {
+                mensagem = `INCORRETO! Nenhuma equipe acertou. A resposta certa era: ${correta}.`;
+            }
+            
+            atualizarPlacar();
+            rodadaAtual++;
+
+            narrar(`📢 Narrador: ${mensagem}`, () => {
+                setTimeout(mostrarPerguntaSimultanea, 3000);
+            });
+        }
+
+        function finalizarJogo() {
+            if (cronometroTimer) clearInterval(cronometroTimer); 
+            mudarTela('tela-podio');
+            
+            const ranking = [equipes[1], equipes[2], equipes[3], equipes[4]].sort((a, b) => b.pontuacao - a.pontuacao);
+            
+            const podioHTML = `
+                <h3 style="color: gold;">🥇 1º Lugar: ${ranking[0].avatar} ${ranking[0].nome} com R$ ${ranking[0].pontuacao.toLocaleString('pt-BR')}!</h3>
+                <h3 style="color: silver;">🥈 2º Lugar: ${ranking[1].avatar} ${ranking[1].nome} com R$ ${ranking[1].pontuacao.toLocaleString('pt-BR')}</h3>
+                <h3 style="color: #cd7f32;">🥉 3º Lugar: ${ranking[2].avatar} ${ranking[2].nome} com R$ ${ranking[2].pontuacao.toLocaleString('pt-BR')}</h3>
+                <p>4º Lugar: ${ranking[3].avatar} ${ranking[3].nome} com R$ ${ranking[3].pontuacao.toLocaleString('pt-BR')}</p>
+            `;
+            
+            document.getElementById('ranking-lista').innerHTML = podioHTML;
+            narrar("🎉 Narrador: O grande desafio chegou ao fim! Parabéns aos vencedores!", () => {});
+        }
+    </script>
+</body>
+</html>
